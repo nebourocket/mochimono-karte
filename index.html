@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持ち物カルテ｜家中の持ち物を棚卸しして1回あたりコストと手放し候補が見える無料Webアプリ</title>
+<meta name="description" content="持ち物リストを部屋別テンプレートから作り、購入価格と使用回数から1日あたり・1回あたりコストを計算。使っていない期間から手放し候補を出し、引っ越しの箱詰めリストと防災備蓄の賞味期限管理まで1つで。登録不要・無料、データはブラウザ内のみ。">
+<link rel="canonical" href="https://nebourocket.is-a.dev/mochimono-karte/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="持ち物カルテ｜持ち物を棚卸しして、手放す判断まで">
+<meta property="og:description" content="所有物×1回あたりコスト×手放し候補×引っ越し箱詰め×防災備蓄。登録不要・無料、データは端末内のみ。">
+<meta property="og:url" content="https://nebourocket.is-a.dev/mochimono-karte/">
+<meta property="og:image" content="https://nebourocket.is-a.dev/mochimono-karte/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"持ち物カルテ","url":"https://nebourocket.is-a.dev/mochimono-karte/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"家中の持ち物を棚卸しし、1日あたり・1回あたりコスト、手放し候補、引っ越し箱詰め、防災備蓄期限を管理する無料Webアプリ。データはブラウザ内のみに保存されます。"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"持ち物カルテは無料で使えますか？","acceptedAnswer":{"@type":"Answer","text":"無料で使えます。登録も不要です。無料版は100件まで登録でき、Pro版（買い切り1,000円予定）で無制限登録・CSV出力・印刷用ラベルが使えるようになります。"}},
+{"@type":"Question","name":"登録した持ち物のデータはどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"すべてあなたのブラウザ内（localStorage）にだけ保存されます。サーバーへ送信されることはなく、アカウントも解析タグもありません。JSONで書き出してバックアップできます。"}},
+{"@type":"Question","name":"1回あたりコストはどう計算しますか？","acceptedAnswer":{"@type":"Answer","text":"購入価格を使用回数で割ります。1日あたりコストは購入価格を購入日からの日数で割ります。使えば使うほど下がっていくので、買ってよかったかどうかが見えます。"}},
+{"@type":"Question","name":"手放し候補はどう決まりますか？","acceptedAnswer":{"@type":"Answer","text":"最後に使ってからの日数、使用回数の少なさ、重複の有無、維持費の高さからスコアを出します。あくまで目安で、最終判断はあなたがします。"}},
+{"@type":"Question","name":"引っ越しや防災備蓄にも使えますか？","acceptedAnswer":{"@type":"Answer","text":"はい。各持ち物に箱番号と割れ物・初日必須の印を付けると箱詰めリストが作れます。防災備蓄は賞味期限と必要数・在庫数を管理し、期限が近いものを知らせます。"}}]}
+</script>
+<style>
+:root{--bg:#faf7f0;--card:#fff;--ink:#22201b;--mut:#6f6a5e;--line:#e6dfd2;--acc:#0f766e;--acc2:#b45309;--bad:#b91c1c;--ok:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+header{background:#12312e;color:#f5f1e6;padding:28px 16px 20px}header .wrap,main .wrap{max-width:1080px;margin:0 auto}
+h1{margin:0 0 6px;font-size:30px;letter-spacing:.02em}header p{margin:0;color:#cfd8d2;max-width:760px}
+main{padding:16px}section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:16px 0 6px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+nav.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+nav.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#f3efe4;border-radius:10px;padding:12px}.stat b{display:block;font-size:24px}.stat span{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font-size:15px;margin:10px 8px 0 0}
+button.sub{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;margin:10px 8px 0 0}
+button.danger{background:#fff;color:var(--bad);border:1px solid #f0c9c9;border-radius:8px;padding:6px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tag{display:inline-block;background:#e7f2f0;color:var(--acc);border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px}
+.tag.warn{background:#fdf0e2;color:var(--acc2)}.tag.bad{background:#fdeaea;color:var(--bad)}
+.mut{color:var(--mut);font-size:13px}.bar{height:8px;background:#eee7d8;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2)}
+.tpl{display:flex;flex-wrap:wrap;gap:6px}.tpl button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.tpl button.added{opacity:.45}
+footer{padding:24px 16px 40px;color:var(--mut);font-size:13px}footer .wrap{max-width:1080px;margin:0 auto}
+a{color:var(--acc)}@media print{nav.tabs,header,button{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>持ち物カルテ</h1>
+<p>家中の持ち物を棚卸しして、「1回あたりいくらで使えているか」と「手放してよさそうなもの」が見えるアプリです。引っ越しの箱詰めと防災備蓄の期限管理も、同じ持ち物リストから作れます。登録不要・無料。データはこのブラウザの中だけに保存され、サーバーには送られません。</p>
+</div></header>
+<main><div class="wrap">
+<nav class="tabs" id="tabs"></nav>
+<div id="view"></div>
+
+<section class="card">
+<h2>持ち物カルテの使い方</h2>
+<p>まずは部屋別テンプレートから、家にあるものをタップして登録してみてください。購入価格と使用回数を入れると、1日あたり・1回あたりコストが自動で計算されます。最後に使った日を入れておくと、長く使っていないものが手放し候補として浮かび上がります。</p>
+<h3>1回あたりコストの考え方</h3>
+<p>たとえば3万円の椅子を3年で1,000回使えば、1回あたり30円です。逆に1万円の便利グッズを2回しか使っていなければ、1回あたり5,000円。買う前に「何回使えば元が取れるか」を考える材料にもなります。維持費（電池・消耗品・サブスク的な費用）がかかるものは、年間の維持費も入れておくと手放し候補のスコアに反映されます。</p>
+<h3>引っ越しと防災備蓄</h3>
+<p>引っ越しが近づいたら、各持ち物に箱番号を割り当ててください。箱ごとの中身リストが作れて、割れ物と「初日に必要なもの」も印を付けられます。防災備蓄は、飲料水・食料・電池などを備蓄として登録し、賞味期限と必要数を入れておくと、期限が近いものから順に表示されます。</p>
+<h2>よくある質問</h2>
+<h3>無料で使えますか？</h3><p>無料で使えます。登録も不要です。無料版は100件まで登録でき、Pro版（買い切り1,000円予定）で無制限登録・CSV出力・印刷用ラベルが使えるようになります。決済は現在準備中です。</p>
+<h3>データはどこに保存されますか？</h3><p>すべてあなたのブラウザ内（localStorage）にだけ保存されます。サーバーへ送信されることはなく、アカウントも解析タグもありません。JSONで書き出してバックアップできます。</p>
+<h3>手放し候補はどう決まりますか？</h3><p>最後に使ってからの日数、使用回数の少なさ、重複の有無、維持費の高さからスコアを出します。あくまで目安で、最終判断はあなたがします。</p>
+<h3>ほかの無料ツール</h3>
+<p><a href="https://nebourocket.is-a.dev/subscription-audit/">サブスク棚卸し</a>／<a href="https://nebourocket.is-a.dev/shift-salary/">バイト給料計算ツール</a>／<a href="https://nebourocket.is-a.dev/exercise-search/">筋トレ種目サーチ</a>／<a href="https://nebourocket.is-a.dev/nebourocket_blog/">ブログ</a></p>
+</section>
+</div></main>
+<footer><div class="wrap">持ち物カルテ — データは端末内のみ。金額・スコアは目安です。</div></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const yen=n=>n==null||!isFinite(n)?"—":"¥"+Math.round(n).toLocaleString("ja-JP");
+const today=()=>new Date().toISOString().slice(0,10);
+const daysBetween=(a,b)=>Math.floor((new Date(b)-new Date(a))/864e5);
+const KEY="mochimono-karte-v1", PKEY="mochimono-karte-pro";
+let S={items:[]};
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+if(!Array.isArray(S.items))S.items=[];
+let pro=localStorage.getItem(PKEY)==="1";
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ROOMS=["リビング","キッチン","寝室","洗面・浴室","玄関","書斎・デスク","クローゼット","その他"];
+const CATS=["家具","家電","キッチン用品","衣類","本・メディア","日用品","趣味","防災備蓄","書類","その他"];
+function metrics(it){
+  const days=it.bought?Math.max(1,daysBetween(it.bought,today())+1):null;
+  const perDay=it.price&&days?it.price/days:null;
+  const perUse=it.price&&it.uses?it.price/it.uses:null;
+  const idle=it.lastUsed?daysBetween(it.lastUsed,today()):null;
+  let score=0;
+  if(idle!=null)score+=Math.min(50,idle/365*50);
+  if(it.uses!=null&&it.uses<5)score+=20; else if(it.uses!=null&&it.uses<20)score+=10;
+  if(it.dup)score+=20;
+  if(it.maint>=3000)score+=10; else if(it.maint>=1000)score+=5;
+  if(it.status==="keep")score=Math.min(score,20);
+  return{days,perDay,perUse,idle,score:Math.round(Math.min(100,score))};
+}
+let tab="dash", editId=null, filterQ="", filterRoom="";
+const TABS=[["dash","ダッシュボード"],["items","持ち物一覧"],["letgo","手放し候補"],["move","引っ越し箱詰め"],["stock","防災備蓄"],["tpl","部屋別テンプレート"],["data","データ・Pro"]];
+function renderTabs(){
+  const n=$("tabs");n.textContent="";
+  TABS.forEach(([k,label])=>{const b=el("button",tab===k?"on":"",label);b.onclick=()=>{tab=k;render()};n.appendChild(b)});
+}
+function stat(parent,v,l){const d=el("div","stat");d.appendChild(el("b",null,v));d.appendChild(el("span",null,l));parent.appendChild(d)}
+function table(parent,heads,rows){
+  const t=el("table"),tr=el("tr");heads.forEach(h=>tr.appendChild(el("th",null,h)));t.appendChild(tr);
+  rows.forEach(r=>{const tr2=el("tr");r.forEach(c=>{const td=el("td");if(c instanceof Node)td.appendChild(c);else td.textContent=c==null?"—":String(c);tr2.appendChild(td)});t.appendChild(tr2)});
+  parent.appendChild(t);
+}
+function itemForm(parent,it){
+  const f=el("div","form");const F={};
+  const field=(label,key,type,opts)=>{const w=el("div");w.appendChild(el("label",null,label));
+    let i;if(opts){i=el("select");opts.forEach(o=>{const op=el("option",null,o[1]);op.value=o[0];i.appendChild(op)})}
+    else{i=el("input");i.type=type||"text"}
+    i.value=it&&it[key]!=null?it[key]:"";F[key]=i;w.appendChild(i);f.appendChild(w)};
+  field("名前 *","name");field("部屋","room",null,ROOMS.map(r=>[r,r]));field("カテゴリ","cat",null,CATS.map(r=>[r,r]));
+  field("購入価格（円）","price","number");field("購入日","bought","date");field("使用回数（だいたい）","uses","number");
+  field("最後に使った日","lastUsed","date");field("年間の維持費（円）","maint","number");field("大きさ（リットル目安）","size","number");
+  field("状態","status",null,[["","未判定"],["keep","残す"],["review","迷い中"],["letgo","手放す"]]);
+  field("箱番号（引っ越し用）","box");field("賞味・使用期限","expiry","date");field("保証期限","warranty","date");
+  field("必要数（備蓄）","need","number");field("在庫数（備蓄）","have","number");
+  const checks=el("div");
+  [["dup","重複している"],["fragile","割れ物"],["first","引っ越し初日に必要"],["stock","防災備蓄"]].forEach(([k,l])=>{
+    const w=el("label");const c=el("input");c.type="checkbox";c.style.width="auto";c.checked=!!(it&&it[k]);F[k]=c;
+    w.appendChild(c);w.appendChild(document.createTextNode(" "+l));checks.appendChild(w)});
+  f.appendChild(checks);
+  const nw=el("div");nw.appendChild(el("label",null,"メモ"));const ta=el("textarea");ta.value=it?it.note||"":"";F.note=ta;nw.appendChild(ta);f.appendChild(nw);
+  parent.appendChild(f);
+  const btn=el("button","act",it?"更新する":"登録する");
+  btn.onclick=()=>{
+    const name=F.name.value.trim();if(!name){alert("名前を入れてください");return}
+    if(!it&&!pro&&S.items.length>=100){alert("無料版は100件までです。Pro版で無制限になります（決済は準備中）。");return}
+    const num=k=>F[k].value===""?null:Number(F[k].value);
+    const rec={id:it?it.id:uid(),name,room:F.room.value,cat:F.cat.value,price:num("price"),bought:F.bought.value||null,
+      uses:num("uses"),lastUsed:F.lastUsed.value||null,maint:num("maint")||0,size:num("size"),status:F.status.value,
+      box:F.box.value.trim(),expiry:F.expiry.value||null,warranty:F.warranty.value||null,need:num("need"),have:num("have"),
+      dup:F.dup.checked,fragile:F.fragile.checked,first:F.first.checked,stock:F.stock.checked,note:F.note.value.trim()};
+    if(it)S.items=S.items.map(x=>x.id===it.id?rec:x);else S.items.push(rec);
+    editId=null;save();render();
+  };
+  parent.appendChild(btn);
+  if(it){const c=el("button","sub","キャンセル");c.onclick=()=>{editId=null;render()};parent.appendChild(c)}
+}
+function viewDash(v){
+  const items=S.items,total=items.reduce((a,i)=>a+(i.price||0),0);
+  const cand=items.filter(i=>metrics(i).score>=50&&i.status!=="letgo");
+  const letgo=items.filter(i=>i.status==="letgo");
+  const g=el("div","grid");
+  stat(g,items.length+" 件","登録した持ち物");stat(g,yen(total),"購入価格の合計");
+  stat(g,cand.length+" 件","手放し候補（スコア50以上）");
+  stat(g,letgo.length+" 件 / "+yen(letgo.reduce((a,i)=>a+(i.price||0),0)),"手放すと決めたもの");
+  const freed=letgo.reduce((a,i)=>a+(i.size||0),0);
+  stat(g,freed?freed+" L":"—","手放すと空く場所（目安）");
+  const soon=items.filter(i=>i.expiry&&daysBetween(today(),i.expiry)<=90&&daysBetween(today(),i.expiry)>=0);
+  stat(g,soon.length+" 件","期限90日以内（備蓄など）");
+  v.appendChild(g);
+  v.appendChild(el("h3",null,"1回あたりコストが高い順（上位10件）"));
+  const ranked=items.map(i=>[i,metrics(i)]).filter(x=>x[1].perUse!=null).sort((a,b)=>b[1].perUse-a[1].perUse).slice(0,10);
+  if(ranked.length)table(v,["名前","購入価格","使用回数","1回あたり","1日あたり"],ranked.map(([i,m])=>[i.name,yen(i.price),i.uses+"回",yen(m.perUse),yen(m.perDay)]));
+  else v.appendChild(el("p","mut","購入価格と使用回数を入れると、ここに表示されます。"));
+  v.appendChild(el("h3",null,"部屋ごとの件数"));
+  table(v,["部屋","件数","購入価格合計"],ROOMS.map(r=>{const a=items.filter(i=>i.room===r);return[r,a.length+"件",yen(a.reduce((x,i)=>x+(i.price||0),0))]}).filter(r=>r[1]!=="0件"));
+  if(!items.length){const b=el("button","act","サンプルデータを入れて試す");b.onclick=()=>{S.items=SAMPLE.map(x=>({...x,id:uid()}));save();render()};v.appendChild(b)}
+}
+function viewItems(v){
+  v.appendChild(el("h2",null,editId?"持ち物を編集":"持ち物を登録"));
+  itemForm(v,S.items.find(i=>i.id===editId)||null);
+  v.appendChild(el("h3",null,"一覧（"+S.items.length+"件"+(pro?"":" / 無料版100件まで")+"）"));
+  const bar=el("div","form");
+  const q=el("input");q.placeholder="名前で検索";q.value=filterQ;q.oninput=()=>{filterQ=q.value;renderList()};
+  const rs=el("select");[["","すべての部屋"],...ROOMS.map(r=>[r,r])].forEach(o=>{const op=el("option",null,o[1]);op.value=o[0];rs.appendChild(op)});
+  rs.value=filterRoom;rs.onchange=()=>{filterRoom=rs.value;renderList()};
+  bar.appendChild(q);bar.appendChild(rs);v.appendChild(bar);
+  const holder=el("div");v.appendChild(holder);
+  function renderList(){
+    holder.textContent="";
+    const list=S.items.filter(i=>(!filterQ||i.name.includes(filterQ))&&(!filterRoom||i.room===filterRoom));
+    table(holder,["名前","部屋","1回あたり","1日あたり","使っていない期間","状態",""],list.map(i=>{
+      const m=metrics(i);const act=el("span");
+      const e=el("button","sub","編集");e.onclick=()=>{editId=i.id;render();window.scrollTo(0,0)};
+      const u=el("button","sub","今日使った");u.onclick=()=>{i.uses=(i.uses||0)+1;i.lastUsed=today();save();render()};
+      const d=el("button","danger","削除");d.onclick=()=>{if(confirm(i.name+" を削除しますか？")){S.items=S.items.filter(x=>x.id!==i.id);save();render()}};
+      act.append(e,u,d);
+      return[i.name+(i.dup?"（重複）":""),i.room,yen(m.perUse),yen(m.perDay),m.idle==null?"—":m.idle+"日",
+        {keep:"残す",review:"迷い中",letgo:"手放す"}[i.status]||"未判定",act]}));
+  }
+  renderList();
+}
+function viewLetgo(v){
+  v.appendChild(el("h2",null,"手放し候補"));
+  v.appendChild(el("p","mut","使っていない期間・使用回数の少なさ・重複・維持費からスコアを出しています。目安として見てください。"));
+  const list=S.items.map(i=>[i,metrics(i)]).filter(([i,m])=>m.score>=30).sort((a,b)=>b[1].score-a[1].score);
+  table(v,["名前","スコア","使っていない期間","使用回数","購入価格","判断"],list.map(([i,m])=>{
+    const bar=el("div");const b=el("div","bar");const fill=el("i");fill.style.width=m.score+"%";b.appendChild(fill);
+    bar.appendChild(el("span",null,m.score+" "));bar.appendChild(b);
+    const act=el("span");
+    [["keep","残す"],["letgo","手放す"]].forEach(([s,l])=>{const btn=el("button","sub",l);btn.onclick=()=>{i.status=s;save();render()};act.appendChild(btn)});
+    return[i.name,bar,m.idle==null?"—":m.idle+"日",(i.uses==null?"—":i.uses+"回"),yen(i.price),act]}));
+  const letgo=S.items.filter(i=>i.status==="letgo");
+  v.appendChild(el("h3",null,"断捨離シミュレーション"));
+  v.appendChild(el("p",null,"手放すと決めたものは "+letgo.length+" 件、購入価格の合計は "+yen(letgo.reduce((a,i)=>a+(i.price||0),0))+
+    "、空く場所は約 "+letgo.reduce((a,i)=>a+(i.size||0),0)+" リットル、年間の維持費は "+yen(letgo.reduce((a,i)=>a+(i.maint||0),0))+" 浮きます。"));
+}
+function viewMove(v){
+  v.appendChild(el("h2",null,"引っ越し箱詰めリスト"));
+  v.appendChild(el("p","mut","持ち物の編集で箱番号・割れ物・初日必須を付けると、箱ごとのリストになります。印刷ボタンで紙にも出せます。"));
+  const boxed=S.items.filter(i=>i.box);
+  const boxes=[...new Set(boxed.map(i=>i.box))].sort();
+  if(!boxes.length)v.appendChild(el("p","mut","まだ箱番号が付いた持ち物がありません。"));
+  boxes.forEach(bx=>{
+    const list=boxed.filter(i=>i.box===bx);
+    v.appendChild(el("h3",null,"箱 "+bx+"（"+list.length+"件）"));
+    table(v,["名前","部屋","印"],list.map(i=>[i.name,i.room,[i.fragile?"割れ物":"",i.first?"初日必須":""].filter(Boolean).join(" / ")||"—"]));
+  });
+  const first=S.items.filter(i=>i.first);
+  if(first.length){v.appendChild(el("h3",null,"初日に必要なもの"));table(v,["名前","箱"],first.map(i=>[i.name,i.box||"未割当"]))}
+  const p=el("button","act","印刷する");p.onclick=()=>window.print();v.appendChild(p);
+}
+function viewStock(v){
+  v.appendChild(el("h2",null,"防災備蓄"));
+  v.appendChild(el("p","mut","備蓄として登録したもの（編集画面の「防災備蓄」にチェック）の期限と不足を表示します。期限が近い順です。"));
+  const list=S.items.filter(i=>i.stock).sort((a,b)=>(a.expiry||"9999")<(b.expiry||"9999")?-1:1);
+  table(v,["名前","期限","残り","必要数","在庫数","状態"],list.map(i=>{
+    const left=i.expiry?daysBetween(today(),i.expiry):null;
+    const st=left!=null&&left<0?"期限切れ":left!=null&&left<=90?"期限が近い":(i.need!=null&&i.have!=null&&i.have<i.need)?"不足":"OK";
+    const tag=el("span","tag"+(st==="期限切れ"?" bad":st==="OK"?"":" warn"),st);
+    return[i.name,i.expiry||"—",left==null?"—":left+"日",i.need==null?"—":i.need,i.have==null?"—":i.have,tag]}));
+  const warr=S.items.filter(i=>i.warranty).sort((a,b)=>a.warranty<b.warranty?-1:1);
+  if(warr.length){v.appendChild(el("h3",null,"保証期限一覧"));
+    table(v,["名前","保証期限","残り"],warr.map(i=>[i.name,i.warranty,daysBetween(today(),i.warranty)+"日"]))}
+}
+const TEMPLATES={
+"リビング":["ソファ","テレビ","テレビ台","ラグ","カーテン","照明","エアコン","本棚","観葉植物","クッション","ローテーブル","空気清浄機"],
+"キッチン":["冷蔵庫","電子レンジ","炊飯器","電気ケトル","フライパン","鍋","包丁","まな板","食器セット","コップ","タッパー","キッチンバサミ","トースター","コーヒーメーカー","保存容器","調味料入れ"],
+"寝室":["ベッド","布団","枕","シーツ","毛布","目覚まし時計","サイドテーブル","スタンドライト","衣装ケース"],
+"洗面・浴室":["洗濯機","ドライヤー","体重計","タオル","洗濯かご","掃除用品","バスタオル","鏡"],
+"玄関":["靴","傘","傘立て","玄関マット","靴べら","防災バッグ"],
+"書斎・デスク":["机","椅子","モニター","キーボード","マウス","ノートPC","デスクライト","本棚","プリンター","ケーブル類"],
+"クローゼット":["アウター","シャツ","パンツ","バッグ","帽子","スーツケース","季節家電","布団圧縮袋"],
+"防災備蓄":["飲料水 2L","保存食","缶詰","乾電池","懐中電灯","モバイルバッテリー","救急セット","トイレットペーパー","ウェットティッシュ","カセットコンロ"]};
+function viewTpl(v){
+  v.appendChild(el("h2",null,"部屋別テンプレート"));
+  v.appendChild(el("p","mut","家にあるものをタップすると登録されます。価格や使用回数は、あとから一覧で編集してください。"));
+  Object.entries(TEMPLATES).forEach(([room,names])=>{
+    v.appendChild(el("h3",null,room));
+    const wrap=el("div","tpl");
+    names.forEach(n=>{
+      const exists=S.items.some(i=>i.name===n);
+      const b=el("button",exists?"added":"",exists?n+" ✓":n);
+      b.onclick=()=>{if(exists)return;
+        if(!pro&&S.items.length>=100){alert("無料版は100件までです。");return}
+        S.items.push({id:uid(),name:n,room:room==="防災備蓄"?"玄関":room,cat:room==="防災備蓄"?"防災備蓄":"その他",
+          price:null,bought:null,uses:null,lastUsed:null,maint:0,size:null,status:"",box:"",expiry:null,warranty:null,
+          need:room==="防災備蓄"?1:null,have:room==="防災備蓄"?1:null,dup:false,fragile:false,first:false,stock:room==="防災備蓄",note:""});
+        save();render()};
+      wrap.appendChild(b)});
+    v.appendChild(wrap);
+  });
+}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function viewData(v){
+  v.appendChild(el("h2",null,"データとPro版"));
+  v.appendChild(el("p",null,"データはこのブラウザの中だけに保存されています。機種変更やブラウザのデータ削除に備えて、JSONで書き出しておくのがおすすめです。"));
+  const ex=el("button","act","JSONを書き出す");ex.onclick=()=>download("mochimono-karte.json",JSON.stringify(S,null,2),"application/json");v.appendChild(ex);
+  const csv=el("button","sub","CSVを書き出す"+(pro?"":"（Pro）"));
+  csv.onclick=()=>{if(!pro){alert("CSV出力はPro版の機能です（決済は準備中）。");return}
+    const head="名前,部屋,カテゴリ,購入価格,購入日,使用回数,最後に使った日,状態,箱番号,期限\n";
+    const esc=s=>'"'+String(s==null?"":s).replaceAll('"','""')+'"';
+    download("mochimono-karte.csv",head+S.items.map(i=>[i.name,i.room,i.cat,i.price,i.bought,i.uses,i.lastUsed,i.status,i.box,i.expiry].map(esc).join(",")).join("\n"),"text/csv")};
+  v.appendChild(csv);
+  const imp=el("input");imp.type="file";imp.accept=".json,application/json";
+  imp.onchange=()=>{const f=imp.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+    if(!Array.isArray(d.items))throw 0;S=d;save();render();alert("読み込みました（"+S.items.length+"件）")}catch(e){alert("読み込めませんでした")}})};
+  v.appendChild(el("label",null,"JSONを読み込む"));v.appendChild(imp);
+  v.appendChild(el("h3",null,"Pro版（買い切り1,000円予定）"));
+  v.appendChild(el("p",null,pro?"Pro版が有効です。無制限登録・CSV出力が使えます。":"無制限登録・CSV出力・印刷用ラベルが使えるようになります。決済は現在準備中で、購入ボタンはまだありません。ライセンスキーをお持ちの方は入力してください。"));
+  if(!pro){
+    const k=el("input");k.placeholder="MK.……";v.appendChild(k);
+    const b=el("button","act","ライセンスキーを有効化");
+    b.onclick=async()=>{if(await verifyKey(k.value.trim())){pro=true;localStorage.setItem(PKEY,"1");alert("Pro版を有効化しました");render()}else alert("キーが確認できませんでした")};
+    v.appendChild(b);
+  }
+}
+const PUB={kty:"EC",x:"QDhAefjvuuszxiS6uiQPFuxSbnCGje4vaTP32OyMlsA",y:"fTiPB44Cv9t9uhuvAcnASOVzTNt33qbKrHd8A4ZmZP0",crv:"P-256"};
+async function verifyKey(key){
+  try{
+    const parts=key.split(".");if(parts.length!==3||parts[0]!=="MK")return false;
+    const b64=s=>Uint8Array.from(atob(s.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));
+    const payload=JSON.parse(new TextDecoder().decode(b64(parts[1])));
+    if(payload.app!=="mochimono-karte")return false;
+    const pub=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,b64(parts[2]),new TextEncoder().encode(parts[1]));
+  }catch(e){return false}
+}
+const SAMPLE=[
+{name:"椅子",room:"書斎・デスク",cat:"家具",price:30000,bought:"2023-04-01",uses:1000,lastUsed:today(),maint:0,size:120,status:"keep"},
+{name:"便利グッズ",room:"キッチン",cat:"キッチン用品",price:10000,bought:"2025-01-10",uses:2,lastUsed:"2025-02-01",maint:0,size:3,status:"review"},
+{name:"飲料水 2L",room:"玄関",cat:"防災備蓄",price:1200,bought:"2026-01-01",uses:null,lastUsed:null,maint:0,size:12,status:"keep",stock:true,expiry:"2027-06-01",need:6,have:4}
+].map(x=>({room:"その他",cat:"その他",price:null,bought:null,uses:null,lastUsed:null,maint:0,size:null,status:"",box:"",expiry:null,warranty:null,need:null,have:null,dup:false,fragile:false,first:false,stock:false,note:"",...x}));
+function render(){
+  renderTabs();
+  const v=$("view");v.textContent="";
+  const card=el("section","card");v.appendChild(card);
+  ({dash:viewDash,items:viewItems,letgo:viewLetgo,move:viewMove,stock:viewStock,tpl:viewTpl,data:viewData})[tab](card);
+}
+render();
+</script>
+</body>
+</html>
